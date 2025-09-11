@@ -461,10 +461,6 @@
 	status = "okay";
 };
 
-&dispcc {
-	status = "disabled";
-};
-
 &gcc {
 	protected-clocks = <GCC_QSPI_CORE_CLK>,
 			   <GCC_QSPI_CORE_CLK_SRC>,
@@ -530,6 +526,10 @@
 			color = <LED_COLOR_ID_RED>;
 		};
 	};
+};
+
+&pmi8998_wled {
+	status = "okay";
 };
 
 &sdhc_2 {
