@@ -173,6 +173,10 @@
 	status = "okay";
 };
 
+&cdsp_pas {
+	status = "okay";
+};
+
 &apps_rsc {
 	regulators-0 {
 		compatible = "qcom,pm8998-rpmh-regulators";
@@ -479,6 +483,8 @@
 
 &ipa {
 	qcom,gsi-loader = "modem";
+	memory-region = <&ipa_fw_mem>;
+
 	status = "okay";
 };
 
@@ -666,5 +672,9 @@
 };
 
 &uart9 {
+	status = "okay";
+};
+
+&venus {
 	status = "okay";
 };
