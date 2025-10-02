@@ -17,10 +17,19 @@
 #include <drm/display/drm_dsc.h>
 #include <drm/display/drm_dsc_helper.h>
 
+static const char * const regulator_names[] = {
+	"vsp",
+	"vsn",
+};
+
+
 struct sw49410_panel {
 	struct drm_panel panel;
 	struct mipi_dsi_device *dsi;
 	struct drm_dsc_config dsc;
+
+	struct regulator_bulk_data supplies[ARRAY_SIZE(regulator_names)];
+
 	struct gpio_desc *reset_gpio;
 };
 
@@ -284,6 +293,11 @@ static int sw49410_panel_prepare(struct drm_panel *panel)
 	struct drm_dsc_picture_parameter_set pps;
 	int ret;
 
+	
+	ret = regulator_bulk_enable(ARRAY_SIZE(ctx->supplies), ctx->supplies);
+	if (ret < 0)
+		return ret;
+
 	sw49410_panel_reset(ctx);
 
 	ret = sw49410_panel_on(ctx);
@@ -317,6 +331,7 @@ static int sw49410_panel_unprepare(struct drm_panel *panel)
 	struct sw49410_panel *ctx = to_sw49410_panel(panel);
 
 	gpiod_set_value_cansleep(ctx->reset_gpio, 1);
+	regulator_bulk_disable(ARRAY_SIZE(ctx->supplies), ctx->supplies);
 
 	return 0;
 }
@@ -354,10 +369,20 @@ static int sw49410_panel_probe(struct mipi_dsi_device *dsi)
 	struct device *dev = &dsi->dev;
 	struct sw49410_panel *ctx;
 	int ret;
+	int i;
 
 	ctx = devm_kzalloc(dev, sizeof(*ctx), GFP_KERNEL);
 	if (!ctx)
 		return -ENOMEM;
+
+		
+	for (i = 0; i < ARRAY_SIZE(ctx->supplies); i++)
+		ctx->supplies[i].supply = regulator_names[i];
+
+	ret = devm_regulator_bulk_get(dev, ARRAY_SIZE(ctx->supplies),
+				      ctx->supplies);
+	if (ret < 0)
+		return dev_err_probe(dev, ret, "Failed to get regulators\n");
 
 	ctx->reset_gpio = devm_gpiod_get(dev, "reset", GPIOD_OUT_HIGH);
 	if (IS_ERR(ctx->reset_gpio))

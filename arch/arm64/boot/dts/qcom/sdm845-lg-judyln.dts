@@ -91,6 +91,9 @@
 		width-mm = <65>;
 		height-mm = <140>;
 
+		vsp-supply = <&lab>;
+		vsn-supply = <&ibb>;
+
 		pinctrl-0 = <&sde_dsi_active &sde_te_active>;
 		pinctrl-1 = <&sde_dsi_sleep &sde_te_sleep>;
 		pinctrl-names = "default", "sleep";
