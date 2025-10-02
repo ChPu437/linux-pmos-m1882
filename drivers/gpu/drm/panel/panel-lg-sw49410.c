@@ -263,8 +263,9 @@ static int sw49410_panel_on(struct sw49410_panel *ctx)
 	return dsi_ctx.accum_err;
 }
 
-static int sw49410_panel_off(struct sw49410_panel *ctx)
+static int sw49410_panel_disable(struct drm_panel *panel)
 {
+	struct sw49410_panel *ctx = to_sw49410_panel(panel);
 	struct mipi_dsi_multi_context dsi_ctx = { .dsi = ctx->dsi };
 
 	ctx->dsi->mode_flags &= ~MIPI_DSI_MODE_LPM;
@@ -314,12 +315,6 @@ static int sw49410_panel_prepare(struct drm_panel *panel)
 static int sw49410_panel_unprepare(struct drm_panel *panel)
 {
 	struct sw49410_panel *ctx = to_sw49410_panel(panel);
-	struct device *dev = &ctx->dsi->dev;
-	int ret;
-
-	ret = sw49410_panel_off(ctx);
-	if (ret < 0)
-		dev_err(dev, "Failed to un-initialize panel: %d\n", ret);
 
 	gpiod_set_value_cansleep(ctx->reset_gpio, 1);
 
@@ -348,6 +343,7 @@ static int sw49410_panel_get_modes(struct drm_panel *panel,
 }
 
 static const struct drm_panel_funcs sw49410_panel_panel_funcs = {
+	.disable = sw49410_panel_disable,
 	.prepare = sw49410_panel_prepare,
 	.unprepare = sw49410_panel_unprepare,
 	.get_modes = sw49410_panel_get_modes,
